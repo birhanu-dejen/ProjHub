@@ -1,4 +1,4 @@
-import * as React from "react"
+import * as React from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -15,14 +15,14 @@ import {
   Star,
   Trash,
   Trash2,
-} from "lucide-react"
-
-import { Button } from "@/components/ui/button"
+} from "lucide-react";
+import ThemeToggle from "./navbar/ThemeToggle";
+import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover"
+} from "@/components/ui/popover";
 import {
   Sidebar,
   SidebarContent,
@@ -31,7 +31,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 
 const data = [
   [
@@ -94,14 +94,14 @@ const data = [
       icon: ArrowDown,
     },
   ],
-]
+];
 
 export function NavActions() {
-  const [isOpen, setIsOpen] = React.useState(false)
+  const [isOpen, setIsOpen] = React.useState(false);
 
   React.useEffect(() => {
-    setIsOpen(true)
-  }, [])
+    setIsOpen(true);
+  }, []);
 
   return (
     <div className="flex items-center gap-2 text-sm">
@@ -146,6 +146,7 @@ export function NavActions() {
           </Sidebar>
         </PopoverContent>
       </Popover>
+      <ThemeToggle />
     </div>
-  )
+  );
 }
