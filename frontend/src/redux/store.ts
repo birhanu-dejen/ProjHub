@@ -1,11 +1,12 @@
 // store/index.ts
 import { configureStore } from "@reduxjs/toolkit";
 import { baseApi } from "@/api/baseApi";
+import authReducer from "../redux/authSlice"; // <-- import your slice
 
 export const store = configureStore({
   reducer: {
     [baseApi.reducerPath]: baseApi.reducer,
-    // Remove auth: authReducer, since you don't have the file
+    auth: authReducer, // <-- add it here
   },
   middleware: (getDefault) => getDefault().concat(baseApi.middleware),
 });

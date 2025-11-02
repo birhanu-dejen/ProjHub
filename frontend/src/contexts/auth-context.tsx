@@ -27,7 +27,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   React.useEffect(() => {
     const fetchCurrentUser = async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/me`, {
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/me`, {
           credentials: "include", // send httpOnly cookie
         });
         if (res.ok) {

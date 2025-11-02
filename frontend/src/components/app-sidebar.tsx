@@ -1,26 +1,21 @@
 "use client";
+import { useAppSelector } from "@/redux/hooks";
 
 import * as React from "react";
 import {
   AudioWaveform,
-  Blocks,
   Calendar,
   Command,
   Home,
-  Inbox,
   MessageCircleQuestion,
   Search,
   Settings2,
   Sparkles,
-  Trash2,
   Users,
   BarChart3,
   Folder,
   CheckSquare,
   Shield,
-  Target,
-  Briefcase,
-  UserCheck,
   PieChart,
 } from "lucide-react";
 
@@ -398,7 +393,8 @@ const getRoleBasedWorkspaces = (role: string) => {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { user } = useAuth(); // Get user from auth context
+  const { user } = useAppSelector((state) => state.auth);
+
   const data = getRoleBasedData(user?.role);
 
   return (
