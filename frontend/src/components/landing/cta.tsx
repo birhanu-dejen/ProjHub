@@ -20,7 +20,7 @@ const Cta = ({
   description = "Build faster with our collection of pre-built blocks. Speed up your development and ship features in record time.",
   buttons = {
     primary: {
-      text: "Buy Now",
+      text: "Get Started",
       url: "https://www.shadcnblocks.com",
     },
   },

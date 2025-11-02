@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 import {
   AudioWaveform,
   Blocks,
@@ -13,40 +13,34 @@ import {
   Settings2,
   Sparkles,
   Trash2,
-} from "lucide-react"
+  Users,
+  BarChart3,
+  Folder,
+  CheckSquare,
+  Shield,
+  Target,
+  Briefcase,
+  UserCheck,
+  PieChart,
+} from "lucide-react";
 
-import { NavFavorites } from "@/components/nav-favorites"
-import { NavMain } from "@/components/nav-main"
-import { NavSecondary } from "@/components/nav-secondary"
-import { NavWorkspaces } from "@/components/nav-workspaces"
-import { TeamSwitcher } from "@/components/team-switcher"
+import { NavFavorites } from "@/components/nav-favorites";
+import { NavMain } from "@/components/nav-main";
+import { NavSecondary } from "@/components/nav-secondary";
+import { NavWorkspaces } from "@/components/nav-workspaces";
+import { TeamSwitcher } from "@/components/team-switcher";
 import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
   SidebarRail,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
+import { useAuth } from "../hooks/use-auth";
 
-// This is sample data.
-const data = {
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: Command,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
-  ],
-  navMain: [
+// Role-based navigation data
+const getRoleBasedData = (role: string) => {
+  // Common items for all roles
+  const commonMain = [
     {
       title: "Search",
       url: "#",
@@ -59,118 +53,208 @@ const data = {
     },
     {
       title: "Home",
-      url: "#",
+      url: "/dashboard",
       icon: Home,
       isActive: true,
     },
-    {
-      title: "Inbox",
-      url: "#",
-      icon: Inbox,
-      badge: "10",
-    },
-  ],
-  navSecondary: [
-    {
-      title: "Calendar",
-      url: "#",
-      icon: Calendar,
-    },
+  ];
+
+  const commonSecondary = [
     {
       title: "Settings",
       url: "#",
       icon: Settings2,
     },
     {
-      title: "Templates",
-      url: "#",
-      icon: Blocks,
-    },
-    {
-      title: "Trash",
-      url: "#",
-      icon: Trash2,
-    },
-    {
       title: "Help",
       url: "#",
       icon: MessageCircleQuestion,
     },
-  ],
-  favorites: [
+  ];
+
+  // Role-specific navigation
+  const roleNav = {
+    admin: {
+      navMain: [
+        ...commonMain,
+        {
+          title: "User Management",
+          url: "/admin/users",
+          icon: Users,
+          badge: "5",
+        },
+        {
+          title: "Analytics",
+          url: "/admin/analytics",
+          icon: BarChart3,
+        },
+        {
+          title: "System",
+          url: "/admin/system",
+          icon: Shield,
+        },
+      ],
+      navSecondary: [
+        ...commonSecondary,
+        {
+          title: "Audit Log",
+          url: "/admin/audit",
+          icon: PieChart,
+        },
+      ],
+    },
+    project_manager: {
+      navMain: [
+        ...commonMain,
+        {
+          title: "Projects",
+          url: "/manager/projects",
+          icon: Folder,
+          badge: "12",
+        },
+        {
+          title: "Team",
+          url: "/manager/team",
+          icon: Users,
+        },
+        {
+          title: "Calendar",
+          url: "/manager/calendar",
+          icon: Calendar,
+        },
+        {
+          title: "Tasks",
+          url: "/manager/tasks",
+          icon: CheckSquare,
+          badge: "24",
+        },
+      ],
+      navSecondary: [
+        ...commonSecondary,
+        {
+          title: "Reports",
+          url: "/manager/reports",
+          icon: BarChart3,
+        },
+      ],
+    },
+    employee: {
+      navMain: [
+        ...commonMain,
+        {
+          title: "My Tasks",
+          url: "/employee/tasks",
+          icon: CheckSquare,
+          badge: "7",
+        },
+        {
+          title: "Projects",
+          url: "/employee/projects",
+          icon: Folder,
+        },
+      ],
+      navSecondary: commonSecondary,
+    },
+  };
+
+  // Get role-specific data or default to employee
+  const roleData = roleNav[role as keyof typeof roleNav] || roleNav.employee;
+
+  return {
+    teams: [
+      {
+        name: "Acme Inc",
+        logo: Command,
+        plan: "Enterprise",
+      },
+      {
+        name: "Acme Corp.",
+        logo: AudioWaveform,
+        plan: "Startup",
+      },
+    ],
+    navMain: roleData.navMain,
+    navSecondary: roleData.navSecondary,
+    favorites: getRoleBasedFavorites(role),
+    workspaces: getRoleBasedWorkspaces(role),
+  };
+};
+
+// Role-based favorites
+const getRoleBasedFavorites = (role: string) => {
+  const baseFavorites = [
     {
       name: "Project Management & Task Tracking",
       url: "#",
       emoji: "📊",
     },
-    {
-      name: "Family Recipe Collection & Meal Planning",
-      url: "#",
-      emoji: "🍳",
-    },
-    {
-      name: "Fitness Tracker & Workout Routines",
-      url: "#",
-      emoji: "💪",
-    },
-    {
-      name: "Book Notes & Reading List",
-      url: "#",
-      emoji: "📚",
-    },
-    {
-      name: "Sustainable Gardening Tips & Plant Care",
-      url: "#",
-      emoji: "🌱",
-    },
-    {
-      name: "Language Learning Progress & Resources",
-      url: "#",
-      emoji: "🗣️",
-    },
-    {
-      name: "Home Renovation Ideas & Budget Tracker",
-      url: "#",
-      emoji: "🏠",
-    },
-    {
-      name: "Personal Finance & Investment Portfolio",
-      url: "#",
-      emoji: "💰",
-    },
-    {
-      name: "Movie & TV Show Watchlist with Reviews",
-      url: "#",
-      emoji: "🎬",
-    },
-    {
-      name: "Daily Habit Tracker & Goal Setting",
-      url: "#",
-      emoji: "✅",
-    },
-  ],
-  workspaces: [
-    {
-      name: "Personal Life Management",
-      emoji: "🏠",
-      pages: [
-        {
-          name: "Daily Journal & Reflection",
-          url: "#",
-          emoji: "📔",
-        },
-        {
-          name: "Health & Wellness Tracker",
-          url: "#",
-          emoji: "🍏",
-        },
-        {
-          name: "Personal Growth & Learning Goals",
-          url: "#",
-          emoji: "🌟",
-        },
-      ],
-    },
+  ];
+
+  const roleFavorites = {
+    admin: [
+      ...baseFavorites,
+      {
+        name: "User Analytics Dashboard",
+        url: "#",
+        emoji: "👥",
+      },
+      {
+        name: "System Health Monitor",
+        url: "#",
+        emoji: "🖥️",
+      },
+      {
+        name: "Security & Permissions",
+        url: "#",
+        emoji: "🔒",
+      },
+    ],
+    project_manager: [
+      ...baseFavorites,
+      {
+        name: "Project Timeline View",
+        url: "#",
+        emoji: "📅",
+      },
+      {
+        name: "Team Performance Metrics",
+        url: "#",
+        emoji: "📈",
+      },
+      {
+        name: "Budget Tracking",
+        url: "#",
+        emoji: "💰",
+      },
+    ],
+    employee: [
+      ...baseFavorites,
+      {
+        name: "My Task Board",
+        url: "#",
+        emoji: "✅",
+      },
+      {
+        name: "Personal Goals",
+        url: "#",
+        emoji: "🎯",
+      },
+      {
+        name: "Time Tracking",
+        url: "#",
+        emoji: "⏱️",
+      },
+    ],
+  };
+
+  return (
+    roleFavorites[role as keyof typeof roleFavorites] || roleFavorites.employee
+  );
+};
+
+// Role-based workspaces
+const getRoleBasedWorkspaces = (role: string) => {
+  const baseWorkspaces = [
     {
       name: "Professional Development",
       emoji: "💼",
@@ -180,85 +264,143 @@ const data = {
           url: "#",
           emoji: "🎯",
         },
-        {
-          name: "Skill Acquisition & Training Log",
-          url: "#",
-          emoji: "🧠",
-        },
-        {
-          name: "Networking Contacts & Events",
-          url: "#",
-          emoji: "🤝",
-        },
       ],
     },
-    {
-      name: "Creative Projects",
-      emoji: "🎨",
-      pages: [
-        {
-          name: "Writing Ideas & Story Outlines",
-          url: "#",
-          emoji: "✍️",
-        },
-        {
-          name: "Art & Design Portfolio",
-          url: "#",
-          emoji: "🖼️",
-        },
-        {
-          name: "Music Composition & Practice Log",
-          url: "#",
-          emoji: "🎵",
-        },
-      ],
-    },
-    {
-      name: "Home Management",
-      emoji: "🏡",
-      pages: [
-        {
-          name: "Household Budget & Expense Tracking",
-          url: "#",
-          emoji: "💰",
-        },
-        {
-          name: "Home Maintenance Schedule & Tasks",
-          url: "#",
-          emoji: "🔧",
-        },
-        {
-          name: "Family Calendar & Event Planning",
-          url: "#",
-          emoji: "📅",
-        },
-      ],
-    },
-    {
-      name: "Travel & Adventure",
-      emoji: "🧳",
-      pages: [
-        {
-          name: "Trip Planning & Itineraries",
-          url: "#",
-          emoji: "🗺️",
-        },
-        {
-          name: "Travel Bucket List & Inspiration",
-          url: "#",
-          emoji: "🌎",
-        },
-        {
-          name: "Travel Journal & Photo Gallery",
-          url: "#",
-          emoji: "📸",
-        },
-      ],
-    },
-  ],
-}
+  ];
+
+  const roleWorkspaces = {
+    admin: [
+      {
+        name: "Administration",
+        emoji: "🛡️",
+        pages: [
+          {
+            name: "User Management Console",
+            url: "#",
+            emoji: "👥",
+          },
+          {
+            name: "System Configuration",
+            url: "#",
+            emoji: "⚙️",
+          },
+          {
+            name: "Security Dashboard",
+            url: "#",
+            emoji: "🔐",
+          },
+        ],
+      },
+      {
+        name: "Analytics & Reports",
+        emoji: "📊",
+        pages: [
+          {
+            name: "Platform Analytics",
+            url: "#",
+            emoji: "📈",
+          },
+          {
+            name: "Usage Statistics",
+            url: "#",
+            emoji: "🔢",
+          },
+        ],
+      },
+      ...baseWorkspaces,
+    ],
+    project_manager: [
+      {
+        name: "Project Management",
+        emoji: "📋",
+        pages: [
+          {
+            name: "Active Projects",
+            url: "#",
+            emoji: "🚀",
+          },
+          {
+            name: "Resource Allocation",
+            url: "#",
+            emoji: "👨‍💼",
+          },
+          {
+            name: "Budget Overview",
+            url: "#",
+            emoji: "💰",
+          },
+        ],
+      },
+      {
+        name: "Team Coordination",
+        emoji: "🤝",
+        pages: [
+          {
+            name: "Team Performance",
+            url: "#",
+            emoji: "📈",
+          },
+          {
+            name: "Task Assignments",
+            url: "#",
+            emoji: "📝",
+          },
+        ],
+      },
+      ...baseWorkspaces,
+    ],
+    employee: [
+      {
+        name: "My Work",
+        emoji: "💻",
+        pages: [
+          {
+            name: "Current Tasks",
+            url: "#",
+            emoji: "✅",
+          },
+          {
+            name: "Project Contributions",
+            url: "#",
+            emoji: "🤝",
+          },
+          {
+            name: "Time Tracking",
+            url: "#",
+            emoji: "⏰",
+          },
+        ],
+      },
+      {
+        name: "Personal Goals",
+        emoji: "🎯",
+        pages: [
+          {
+            name: "Skill Development",
+            url: "#",
+            emoji: "🧠",
+          },
+          {
+            name: "Performance Reviews",
+            url: "#",
+            emoji: "📊",
+          },
+        ],
+      },
+      ...baseWorkspaces,
+    ],
+  };
+
+  return (
+    roleWorkspaces[role as keyof typeof roleWorkspaces] ||
+    roleWorkspaces.employee
+  );
+};
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { user } = useAuth(); // Get user from auth context
+  const data = getRoleBasedData(user?.role);
+
   return (
     <Sidebar className="border-r-0" {...props}>
       <SidebarHeader>
@@ -272,5 +414,5 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
       <SidebarRail />
     </Sidebar>
-  )
+  );
 }

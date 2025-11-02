@@ -1,9 +1,9 @@
 import { LoginForm } from "@/components/login-form";
-
+import AuthLayout from "../layouts/AuthLayout";
 export default function SignupPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <AuthLayout>
       <LoginForm />
-    </div>
+    </AuthLayout>
   );
 }

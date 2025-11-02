@@ -72,6 +72,7 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
 
     if (user && (await User.comparePassword(password, user.passwordHash))) {
       const token = generateToken(user.id, user.role);
+
       const userResponse = {
         id: user.id,
         firstName: user.firstName,
@@ -80,7 +81,15 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
         role: user.role,
       };
 
-      res.json({ token, user: userResponse });
+      // Set JWT as httpOnly cookie
+      res
+        .cookie("token", token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "strict",
+          maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+        })
+        .json({ user: userResponse }); // send only user info
     } else {
       res.status(401).json({ message: "Invalid email or password" });
     }
