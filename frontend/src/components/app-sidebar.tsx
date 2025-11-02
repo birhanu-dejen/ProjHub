@@ -1,22 +1,20 @@
 "use client";
-import { useAppSelector } from "@/redux/hooks";
-
+import { setUser } from "../redux/authSlice";
+import { useGetMeQuery } from "../api/authApi";
+import { useEffect } from "react";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import * as React from "react";
 import {
   AudioWaveform,
-  Calendar,
   Command,
   Home,
+  UserCheck,
   MessageCircleQuestion,
-  Search,
   Settings2,
-  Sparkles,
   Users,
   BarChart3,
   Folder,
   CheckSquare,
-  Shield,
-  PieChart,
 } from "lucide-react";
 
 import { NavFavorites } from "@/components/nav-favorites";
@@ -30,22 +28,11 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { useAuth } from "../hooks/use-auth";
 
 // Role-based navigation data
 const getRoleBasedData = (role: string) => {
   // Common items for all roles
   const commonMain = [
-    {
-      title: "Search",
-      url: "#",
-      icon: Search,
-    },
-    {
-      title: "Ask AI",
-      url: "#",
-      icon: Sparkles,
-    },
     {
       title: "Home",
       url: "/dashboard",
@@ -73,30 +60,17 @@ const getRoleBasedData = (role: string) => {
       navMain: [
         ...commonMain,
         {
-          title: "User Management",
-          url: "/admin/users",
-          icon: Users,
-          badge: "5",
+          title: "Create Employee",
+          url: "/admin/employees/create",
+          icon: UserCheck,
         },
         {
           title: "Analytics",
           url: "/admin/analytics",
           icon: BarChart3,
         },
-        {
-          title: "System",
-          url: "/admin/system",
-          icon: Shield,
-        },
       ],
-      navSecondary: [
-        ...commonSecondary,
-        {
-          title: "Audit Log",
-          url: "/admin/audit",
-          icon: PieChart,
-        },
-      ],
+      navSecondary: [...commonSecondary],
     },
     project_manager: {
       navMain: [
@@ -112,11 +86,7 @@ const getRoleBasedData = (role: string) => {
           url: "/manager/team",
           icon: Users,
         },
-        {
-          title: "Calendar",
-          url: "/manager/calendar",
-          icon: Calendar,
-        },
+
         {
           title: "Tasks",
           url: "/manager/tasks",
@@ -393,20 +363,36 @@ const getRoleBasedWorkspaces = (role: string) => {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const dispatch = useAppDispatch();
+
+  // Fetch current user from server using cookie
+  const { data, isLoading } = useGetMeQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
+
+  useEffect(() => {
+    if (data) {
+      dispatch(setUser({ ...data, role: data.role.toLowerCase() }));
+    }
+  }, [data, dispatch]);
+
   const { user } = useAppSelector((state) => state.auth);
 
-  const data = getRoleBasedData(user?.role);
+  // Show spinner while fetching
+  if (isLoading || !user) return null;
+
+  const dataRole = getRoleBasedData(user.role);
 
   return (
     <Sidebar className="border-r-0" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
-        <NavMain items={data.navMain} />
+        <TeamSwitcher teams={dataRole.teams} />
+        <NavMain items={dataRole.navMain} />
       </SidebarHeader>
       <SidebarContent>
-        <NavFavorites favorites={data.favorites} />
-        <NavWorkspaces workspaces={data.workspaces} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavFavorites favorites={dataRole.favorites} />
+        <NavWorkspaces workspaces={dataRole.workspaces} />
+        <NavSecondary items={dataRole.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarRail />
     </Sidebar>

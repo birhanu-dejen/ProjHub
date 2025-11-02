@@ -25,7 +25,7 @@ export const authApi = baseApi.injectEndpoints({
     }),
     getMe: builder.query<User, void>({
       query: () => ({
-        url: `{${import.meta.env.VITE_API_URL}/auth/me`,
+        url: `${import.meta.env.VITE_API_URL}/auth/me`,
         method: "GET",
         credentials: "include",
       }),

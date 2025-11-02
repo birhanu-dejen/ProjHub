@@ -8,13 +8,22 @@ import HomePage from "./pages/HomePage";
 import SignupPage from "./pages/SignupPage";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
-import UnauthorizedPage from "./pages/UnauthorizedPage"; // Add this
+import UnauthorizedPage from "./pages/UnauthorizedPage";
 import { AuthProvider } from "./contexts/auth-context";
 import { ProtectedRoute } from "./components/auth/protected-route";
+import { useAuthLoad } from "./hooks/useAuthLoad";
+
+function AuthLoader() {
+  useAuthLoad(); // fetches current user from backend via httpOnly cookie
+  return null;
+}
 
 function App() {
   return (
     <AuthProvider>
+      {/* Run the auth loader to populate current user */}
+      <AuthLoader />
+
       <Router>
         <Routes>
           {/* Public routes */}
@@ -38,13 +47,12 @@ function App() {
             path="/admin/users"
             element={
               <ProtectedRoute requiredRole={["admin"]}>
-                {/* Your admin users component */}
                 <div>Admin Users Management</div>
               </ProtectedRoute>
             }
           />
 
-          {/* Role-specific redirects for backward compatibility */}
+          {/* Role-specific redirects */}
           <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
           <Route
             path="/manager"
