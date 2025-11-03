@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { buttonVariants } from "@/components/ui/button";
+import Logo from "@/components/logo";
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -25,12 +26,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
           to="/"
           className="flex items-center gap-2 self-center font-medium"
         >
-          <img
-            src="/frontend/public/vite.svg"
-            alt="logo"
-            width={32}
-            height={32}
-          />
+          <Logo size="lg" hideText={true} src="/public/company.jpg" />
         </Link>
         {children}
       </div>

@@ -3,18 +3,13 @@ import {
   ArrowDown,
   ArrowUp,
   Bell,
-  Copy,
   CornerUpLeft,
-  CornerUpRight,
   FileText,
   GalleryVerticalEnd,
   LineChart,
-  Link,
   MoreHorizontal,
   Settings2,
-  Star,
   Trash,
-  Trash2,
 } from "lucide-react";
 import ThemeToggle from "./navbar/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -44,24 +39,7 @@ const data = [
       icon: FileText,
     },
   ],
-  [
-    {
-      label: "Copy Link",
-      icon: Link,
-    },
-    {
-      label: "Duplicate",
-      icon: Copy,
-    },
-    {
-      label: "Move to",
-      icon: CornerUpRight,
-    },
-    {
-      label: "Move to Trash",
-      icon: Trash2,
-    },
-  ],
+
   [
     {
       label: "Undo",
@@ -105,12 +83,6 @@ export function NavActions() {
 
   return (
     <div className="flex items-center gap-2 text-sm">
-      <div className="text-muted-foreground hidden font-medium md:inline-block">
-        Edit Oct 08
-      </div>
-      <Button variant="ghost" size="icon" className="h-7 w-7">
-        <Star />
-      </Button>
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button

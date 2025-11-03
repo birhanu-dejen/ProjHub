@@ -4,29 +4,25 @@ import { useGetMeQuery } from "../api/authApi";
 import { useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import * as React from "react";
+import { NavUser } from "./nav-user";
+import { Logo } from "../components/logo";
 import {
   AudioWaveform,
   Command,
   Home,
   UserCheck,
-  MessageCircleQuestion,
-  Settings2,
   Users,
   BarChart3,
   Folder,
   CheckSquare,
 } from "lucide-react";
-
-import { NavFavorites } from "@/components/nav-favorites";
 import { NavMain } from "@/components/nav-main";
-import { NavSecondary } from "@/components/nav-secondary";
-import { NavWorkspaces } from "@/components/nav-workspaces";
-import { TeamSwitcher } from "@/components/team-switcher";
 import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
   SidebarRail,
+  SidebarFooter,
 } from "@/components/ui/sidebar";
 
 // Role-based navigation data
@@ -38,19 +34,6 @@ const getRoleBasedData = (role: string) => {
       url: "/dashboard",
       icon: Home,
       isActive: true,
-    },
-  ];
-
-  const commonSecondary = [
-    {
-      title: "Settings",
-      url: "#",
-      icon: Settings2,
-    },
-    {
-      title: "Help",
-      url: "#",
-      icon: MessageCircleQuestion,
     },
   ];
 
@@ -70,7 +53,6 @@ const getRoleBasedData = (role: string) => {
           icon: BarChart3,
         },
       ],
-      navSecondary: [...commonSecondary],
     },
     project_manager: {
       navMain: [
@@ -95,7 +77,6 @@ const getRoleBasedData = (role: string) => {
         },
       ],
       navSecondary: [
-        ...commonSecondary,
         {
           title: "Reports",
           url: "/manager/reports",
@@ -118,7 +99,6 @@ const getRoleBasedData = (role: string) => {
           icon: Folder,
         },
       ],
-      navSecondary: commonSecondary,
     },
   };
 
@@ -139,227 +119,7 @@ const getRoleBasedData = (role: string) => {
       },
     ],
     navMain: roleData.navMain,
-    navSecondary: roleData.navSecondary,
-    favorites: getRoleBasedFavorites(role),
-    workspaces: getRoleBasedWorkspaces(role),
   };
-};
-
-// Role-based favorites
-const getRoleBasedFavorites = (role: string) => {
-  const baseFavorites = [
-    {
-      name: "Project Management & Task Tracking",
-      url: "#",
-      emoji: "📊",
-    },
-  ];
-
-  const roleFavorites = {
-    admin: [
-      ...baseFavorites,
-      {
-        name: "User Analytics Dashboard",
-        url: "#",
-        emoji: "👥",
-      },
-      {
-        name: "System Health Monitor",
-        url: "#",
-        emoji: "🖥️",
-      },
-      {
-        name: "Security & Permissions",
-        url: "#",
-        emoji: "🔒",
-      },
-    ],
-    project_manager: [
-      ...baseFavorites,
-      {
-        name: "Project Timeline View",
-        url: "#",
-        emoji: "📅",
-      },
-      {
-        name: "Team Performance Metrics",
-        url: "#",
-        emoji: "📈",
-      },
-      {
-        name: "Budget Tracking",
-        url: "#",
-        emoji: "💰",
-      },
-    ],
-    employee: [
-      ...baseFavorites,
-      {
-        name: "My Task Board",
-        url: "#",
-        emoji: "✅",
-      },
-      {
-        name: "Personal Goals",
-        url: "#",
-        emoji: "🎯",
-      },
-      {
-        name: "Time Tracking",
-        url: "#",
-        emoji: "⏱️",
-      },
-    ],
-  };
-
-  return (
-    roleFavorites[role as keyof typeof roleFavorites] || roleFavorites.employee
-  );
-};
-
-// Role-based workspaces
-const getRoleBasedWorkspaces = (role: string) => {
-  const baseWorkspaces = [
-    {
-      name: "Professional Development",
-      emoji: "💼",
-      pages: [
-        {
-          name: "Career Objectives & Milestones",
-          url: "#",
-          emoji: "🎯",
-        },
-      ],
-    },
-  ];
-
-  const roleWorkspaces = {
-    admin: [
-      {
-        name: "Administration",
-        emoji: "🛡️",
-        pages: [
-          {
-            name: "User Management Console",
-            url: "#",
-            emoji: "👥",
-          },
-          {
-            name: "System Configuration",
-            url: "#",
-            emoji: "⚙️",
-          },
-          {
-            name: "Security Dashboard",
-            url: "#",
-            emoji: "🔐",
-          },
-        ],
-      },
-      {
-        name: "Analytics & Reports",
-        emoji: "📊",
-        pages: [
-          {
-            name: "Platform Analytics",
-            url: "#",
-            emoji: "📈",
-          },
-          {
-            name: "Usage Statistics",
-            url: "#",
-            emoji: "🔢",
-          },
-        ],
-      },
-      ...baseWorkspaces,
-    ],
-    project_manager: [
-      {
-        name: "Project Management",
-        emoji: "📋",
-        pages: [
-          {
-            name: "Active Projects",
-            url: "#",
-            emoji: "🚀",
-          },
-          {
-            name: "Resource Allocation",
-            url: "#",
-            emoji: "👨‍💼",
-          },
-          {
-            name: "Budget Overview",
-            url: "#",
-            emoji: "💰",
-          },
-        ],
-      },
-      {
-        name: "Team Coordination",
-        emoji: "🤝",
-        pages: [
-          {
-            name: "Team Performance",
-            url: "#",
-            emoji: "📈",
-          },
-          {
-            name: "Task Assignments",
-            url: "#",
-            emoji: "📝",
-          },
-        ],
-      },
-      ...baseWorkspaces,
-    ],
-    employee: [
-      {
-        name: "My Work",
-        emoji: "💻",
-        pages: [
-          {
-            name: "Current Tasks",
-            url: "#",
-            emoji: "✅",
-          },
-          {
-            name: "Project Contributions",
-            url: "#",
-            emoji: "🤝",
-          },
-          {
-            name: "Time Tracking",
-            url: "#",
-            emoji: "⏰",
-          },
-        ],
-      },
-      {
-        name: "Personal Goals",
-        emoji: "🎯",
-        pages: [
-          {
-            name: "Skill Development",
-            url: "#",
-            emoji: "🧠",
-          },
-          {
-            name: "Performance Reviews",
-            url: "#",
-            emoji: "📊",
-          },
-        ],
-      },
-      ...baseWorkspaces,
-    ],
-  };
-
-  return (
-    roleWorkspaces[role as keyof typeof roleWorkspaces] ||
-    roleWorkspaces.employee
-  );
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -385,16 +145,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar className="border-r-0" {...props}>
-      <SidebarHeader>
-        <TeamSwitcher teams={dataRole.teams} />
+      <SidebarHeader className="py-4">
+        <Logo src="public/company.jpg" />
         <NavMain items={dataRole.navMain} />
       </SidebarHeader>
-      <SidebarContent>
-        <NavFavorites favorites={dataRole.favorites} />
-        <NavWorkspaces workspaces={dataRole.workspaces} />
-        <NavSecondary items={dataRole.navSecondary} className="mt-auto" />
-      </SidebarContent>
+      <SidebarContent></SidebarContent>
       <SidebarRail />
+      <SidebarFooter>
+        <NavUser user={user} />
+      </SidebarFooter>
     </Sidebar>
   );
 }
