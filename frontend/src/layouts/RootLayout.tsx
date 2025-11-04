@@ -1,8 +1,8 @@
 import React from "react";
 import type { ReactNode } from "react";
 
-import Header from "../components/Header";
-import Footer from "../components/Footer";
+import Header from "../components/navbar/Header";
+import Footer from "../components/landing/Footer";
 
 interface RootLayoutProps {
   children: ReactNode;

@@ -1,5 +1,5 @@
-import { AppSidebar } from "@/components/app-sidebar";
-import { NavActions } from "@/components/nav-actions";
+import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { NavActions } from "@/components/sidebar/nav-actions";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -29,7 +29,7 @@ export default function Page() {
               <BreadcrumbList>
                 <BreadcrumbItem>
                   <BreadcrumbPage className="line-clamp-1">
-                    project management app
+                    Project Management Dashboard
                   </BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>

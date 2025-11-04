@@ -1,5 +1,5 @@
 import { baseApi } from "./baseApi";
-import type { Project, CreateProjectDto } from "../../types/project";
+import type { Project, CreateProjectDto } from "../../../types/project";
 
 export const projectApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({

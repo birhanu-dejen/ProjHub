@@ -1,41 +1,75 @@
-import { DataTypes, Model, Optional, Sequelize } from 'sequelize';
-import { User } from './User'; 
-import { Task } from './Task';
+import { DataTypes, Model, Optional, Sequelize } from "sequelize";
+import { User } from "./User";
+import { Task } from "./Task";
+
+/**
+ * Simplified Project model to match the Fullstack Developer Test requirements.
+ *
+ * Kept fields:
+ * - id, name, description
+ * - managerId (owner: Project Manager or Admin)
+ * - startDate, endDate (optional)
+ * - status (reduced enum)
+ *
+ * Removed fields that are unnecessary for the MVP / test:
+ * - priority, color, tags
+ *
+ * Notes:
+ * - Relationships: Project hasMany Task, Project belongsTo User as Manager.
+ * - Validation is kept minimal (name required).
+ */
+
+export enum ProjectStatus {
+  PLANNING = "planning",
+  ACTIVE = "active",
+  COMPLETED = "completed",
+}
 
 export interface ProjectAttributes {
   id: number;
   name: string;
-  description: string;
-  // User who owns/manages the project (must be Admin/ProjectManager)
-  managerId: number; 
+  description?: string | null;
+  status: ProjectStatus;
+  managerId: number;
+  startDate: Date;
+  endDate?: Date | null;
 }
 
-export interface ProjectCreationAttributes extends Optional<ProjectAttributes, 'id'> {}
+export interface ProjectCreationAttributes
+  extends Optional<
+    ProjectAttributes,
+    "id" | "status" | "description" | "endDate"
+  > {}
 
-export class Project extends Model<ProjectAttributes, ProjectCreationAttributes> implements ProjectAttributes {
+export class Project
+  extends Model<ProjectAttributes, ProjectCreationAttributes>
+  implements ProjectAttributes
+{
   public id!: number;
   public name!: string;
-  public description!: string;
+  public description?: string | null;
   public managerId!: number;
+  public status!: ProjectStatus;
+  public startDate!: Date;
+  public endDate?: Date | null;
 
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
 
-  // Associations
+  // Associations (populated by associate)
   public readonly Manager?: User;
   public readonly Tasks?: Task[];
 
   static associate(models: { User: typeof User; Task: typeof Task }) {
-    // A Project is owned by one Manager
     Project.belongsTo(models.User, {
-      foreignKey: 'managerId',
-      as: 'Manager',
+      foreignKey: "managerId",
+      as: "Manager",
     });
-    // A Project has many Tasks
+
     Project.hasMany(models.Task, {
-      foreignKey: 'projectId',
-      as: 'Tasks',
-      onDelete: 'CASCADE',
+      foreignKey: "projectId",
+      as: "Tasks",
+      onDelete: "CASCADE",
     });
   }
 }
@@ -51,24 +85,49 @@ export const initProject = (sequelize: Sequelize) => {
       name: {
         type: new DataTypes.STRING(128),
         allowNull: false,
-        unique: true,
+        validate: {
+          notEmpty: true,
+          len: [1, 128],
+        },
       },
       description: {
-        type: new DataTypes.TEXT(),
+        type: DataTypes.TEXT,
         allowNull: true,
+      },
+      status: {
+        type: DataTypes.ENUM(...Object.values(ProjectStatus)),
+        allowNull: false,
+        defaultValue: ProjectStatus.PLANNING,
       },
       managerId: {
         type: DataTypes.INTEGER.UNSIGNED,
-        allowNull: false,
+        allowNull: true,
         references: {
-          model: 'Users', // table name
-          key: 'id',
+          model: "users",
+          key: "id",
         },
+      },
+      startDate: {
+        type: DataTypes.DATE,
+        allowNull: false,
+        defaultValue: DataTypes.NOW,
+      },
+      endDate: {
+        type: DataTypes.DATE,
+        allowNull: true,
       },
     },
     {
-      tableName: 'Projects',
+      tableName: "projects",
       sequelize,
+      indexes: [
+        {
+          fields: ["managerId"],
+        },
+        {
+          fields: ["status"],
+        },
+      ],
     }
   );
 };

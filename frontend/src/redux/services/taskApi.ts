@@ -1,5 +1,5 @@
 import { baseApi } from "./baseApi";
-import type { Task, CreateTaskDto, UpdateTaskDto } from "../../types/task";
+import type { Task, CreateTaskDto, UpdateTaskDto } from "../../../types/task";
 
 export const taskApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({

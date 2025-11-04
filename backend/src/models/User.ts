@@ -86,7 +86,7 @@ export const initUser = (sequelize: Sequelize) => {
       },
     },
     {
-      tableName: "Users",
+      tableName: "users",
       sequelize,
       hooks: {
         beforeCreate: async (user: User) => {

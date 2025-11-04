@@ -5,7 +5,7 @@ import {
   TwitchIcon,
   TwitterIcon,
 } from "lucide-react";
-import Logo from "./logo";
+import Logo from "../logo";
 import { Link } from "react-router-dom";
 
 const footerLinks = [
@@ -37,13 +37,13 @@ const footerLinks = [
 
 const Footer = () => {
   return (
-    <footer className="border-t mt-auto">
+    <footer className="mt-auto border-t">
       <div className="max-w-(--breakpoint-xl) mx-auto">
-        <div className="py-12 flex flex-col justify-start items-center">
+        <div className="flex flex-col items-center justify-start py-12">
           {/* Logo */}
           <Logo src="/public/company.jpg" />
 
-          <ul className="mt-6 flex items-center gap-4 flex-wrap">
+          <ul className="flex flex-wrap items-center gap-4 mt-6">
             {footerLinks.map(({ title, href }) => (
               <li key={title}>
                 <Link
@@ -57,7 +57,7 @@ const Footer = () => {
           </ul>
         </div>
         <Separator />
-        <div className="py-8 flex flex-col-reverse sm:flex-row items-center justify-between gap-x-2 gap-y-5 px-6 xl:px-0">
+        <div className="flex flex-col-reverse items-center justify-between px-6 py-8 sm:flex-row gap-x-2 gap-y-5 xl:px-0">
           {/* Copyright */}
           <span className="text-muted-foreground">
             &copy; {new Date().getFullYear()}{" "}
@@ -69,16 +69,16 @@ const Footer = () => {
 
           <div className="flex items-center gap-5 text-muted-foreground">
             <Link to="#" target="_blank">
-              <TwitterIcon className="h-5 w-5" />
+              <TwitterIcon className="w-5 h-5" />
             </Link>
             <Link to="#" target="_blank">
-              <DribbbleIcon className="h-5 w-5" />
+              <DribbbleIcon className="w-5 h-5" />
             </Link>
             <Link to="#" target="_blank">
-              <TwitchIcon className="h-5 w-5" />
+              <TwitchIcon className="w-5 h-5" />
             </Link>
             <Link to="#" target="_blank">
-              <GithubIcon className="h-5 w-5" />
+              <GithubIcon className="w-5 h-5" />
             </Link>
           </div>
         </div>

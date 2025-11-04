@@ -90,7 +90,7 @@ export const initTask = (sequelize: Sequelize) => {
       },
     },
     {
-      tableName: "Tasks",
+      tableName: "tasks",
       sequelize,
     }
   );

@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { useState } from "react";
 
 import { useAppDispatch } from "@/redux/hooks";
-import { useLoginMutation } from "@/api/authApi";
+import { useLoginMutation } from "@/redux/services/authApi";
 import { setUser } from "@/redux/authSlice";
 
 export function LoginForm({
@@ -68,7 +68,7 @@ export function LoginForm({
             <FieldGroup>
               {error && (
                 <Field>
-                  <div className="bg-destructive/15 text-destructive text-sm p-3 rounded-md">
+                  <div className="p-3 text-sm rounded-md bg-destructive/15 text-destructive">
                     {error}
                   </div>
                 </Field>

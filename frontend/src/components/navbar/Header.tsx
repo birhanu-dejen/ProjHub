@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { Link } from "react-router-dom";
-import Logo from "./logo";
+import Logo from "../logo";
 import ThemeToggle from "@/components/navbar/ThemeToggle";
 import { Button } from "@/components/ui/button";
 

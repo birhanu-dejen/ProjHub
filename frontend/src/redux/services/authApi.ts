@@ -3,7 +3,7 @@ import type {
   LoginRequest,
   LoginResponse,
   RegisterRequest,
-} from "../../types/user";
+} from "../../../types/user";
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({

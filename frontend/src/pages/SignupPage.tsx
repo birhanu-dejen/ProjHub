@@ -1,4 +1,4 @@
-import { SignupForm } from "@/components/signup-form";
+import { SignupForm } from "@/components/auth/signup-form";
 import AuthLayout from "@/layouts/AuthLayout";
 export default function SignupPage() {
   return (
