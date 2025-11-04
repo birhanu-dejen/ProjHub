@@ -10,21 +10,21 @@ import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import UnauthorizedPage from "./pages/UnauthorizedPage";
 import { AuthProvider } from "./contexts/auth-context";
-import { ProtectedRoute } from "./components/auth/protected-route";
+import { ProtectedRoute } from "./routes/protected-route";
 import { useAuthLoad } from "./hooks/useAuthLoad";
 
 function AuthLoader() {
-  useAuthLoad(); // fetches current user from backend via httpOnly cookie
+  useAuthLoad(); // fetch current user via cookie
   return null;
 }
 
 function App() {
   return (
-    <AuthProvider>
-      {/* Run the auth loader to populate current user */}
-      <AuthLoader />
+    <Router>
+      <AuthProvider>
+        {/* Initialize auth state */}
+        <AuthLoader />
 
-      <Router>
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<HomePage />} />
@@ -32,7 +32,7 @@ function App() {
           <Route path="/signin" element={<LoginPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-          {/* Protected dashboard route */}
+          {/* Protected routes */}
           <Route
             path="/dashboard"
             element={
@@ -42,7 +42,7 @@ function App() {
             }
           />
 
-          {/* Admin-only route example */}
+          {/* Admin-only */}
           <Route
             path="/admin/users"
             element={
@@ -52,22 +52,39 @@ function App() {
             }
           />
 
+          {/* PM-only */}
+          <Route
+            path="/pm/projects"
+            element={
+              <ProtectedRoute requiredRole={["pm"]}>
+                <div>PM Project Dashboard</div>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Employee-only */}
+          <Route
+            path="/employee/tasks"
+            element={
+              <ProtectedRoute requiredRole={["employee"]}>
+                <div>Employee Task Board</div>
+              </ProtectedRoute>
+            }
+          />
+
           {/* Role-specific redirects */}
           <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
-          <Route
-            path="/manager"
-            element={<Navigate to="/dashboard" replace />}
-          />
+          <Route path="/pm" element={<Navigate to="/dashboard" replace />} />
           <Route
             path="/employee"
             element={<Navigate to="/dashboard" replace />}
           />
 
-          {/* Catch-all route */}
+          {/* Catch-all */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Router>
-    </AuthProvider>
+      </AuthProvider>
+    </Router>
   );
 }
 
