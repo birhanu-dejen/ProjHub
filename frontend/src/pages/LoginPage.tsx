@@ -1,6 +1,6 @@
-import { LoginForm } from "@/components/auth/login-form";
+import { LoginForm } from "@/components/login-form";
 import AuthLayout from "../layouts/AuthLayout";
-export default function SignupPage() {
+export default function LoginPage() {
   return (
     <AuthLayout>
       <LoginForm />

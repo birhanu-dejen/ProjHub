@@ -20,7 +20,7 @@ export function ProtectedRoute({
 
   // Redirect to login if not authenticated
   if (!user) {
-    return <Navigate to="/signin" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   // Check role requirements if specified

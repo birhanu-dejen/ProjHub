@@ -41,7 +41,7 @@ const Footer = () => {
       <div className="max-w-(--breakpoint-xl) mx-auto">
         <div className="flex flex-col items-center justify-start py-12">
           {/* Logo */}
-          <Logo src="/public/company.jpg" />
+          <Logo src="/company.jpg" />
 
           <ul className="flex flex-wrap items-center gap-4 mt-6">
             {footerLinks.map(({ title, href }) => (

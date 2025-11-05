@@ -2,23 +2,6 @@ import { DataTypes, Model, Optional, Sequelize } from "sequelize";
 import { User } from "./User";
 import { Task } from "./Task";
 
-/**
- * Simplified Project model to match the Fullstack Developer Test requirements.
- *
- * Kept fields:
- * - id, name, description
- * - managerId (owner: Project Manager or Admin)
- * - startDate, endDate (optional)
- * - status (reduced enum)
- *
- * Removed fields that are unnecessary for the MVP / test:
- * - priority, color, tags
- *
- * Notes:
- * - Relationships: Project hasMany Task, Project belongsTo User as Manager.
- * - Validation is kept minimal (name required).
- */
-
 export enum ProjectStatus {
   PLANNING = "planning",
   ACTIVE = "active",
@@ -56,7 +39,6 @@ export class Project
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
 
-  // Associations (populated by associate)
   public readonly Manager?: User;
   public readonly Tasks?: Task[];
 
@@ -68,7 +50,7 @@ export class Project
 
     Project.hasMany(models.Task, {
       foreignKey: "projectId",
-      as: "Tasks",
+      as: "tasks",
       onDelete: "CASCADE",
     });
   }
@@ -78,56 +60,38 @@ export const initProject = (sequelize: Sequelize) => {
   Project.init(
     {
       id: {
-        type: DataTypes.INTEGER.UNSIGNED,
+        type: DataTypes.INTEGER,
         autoIncrement: true,
         primaryKey: true,
       },
       name: {
-        type: new DataTypes.STRING(128),
+        type: DataTypes.STRING(128),
         allowNull: false,
-        validate: {
-          notEmpty: true,
-          len: [1, 128],
-        },
+        validate: { notEmpty: true, len: [1, 128] },
       },
-      description: {
-        type: DataTypes.TEXT,
-        allowNull: true,
-      },
+      description: { type: DataTypes.TEXT, allowNull: true },
       status: {
         type: DataTypes.ENUM(...Object.values(ProjectStatus)),
         allowNull: false,
         defaultValue: ProjectStatus.PLANNING,
       },
       managerId: {
-        type: DataTypes.INTEGER.UNSIGNED,
+        type: DataTypes.INTEGER,
         allowNull: true,
-        references: {
-          model: "users",
-          key: "id",
-        },
+        references: { model: "users", key: "id" },
       },
       startDate: {
         type: DataTypes.DATE,
         allowNull: false,
         defaultValue: DataTypes.NOW,
       },
-      endDate: {
-        type: DataTypes.DATE,
-        allowNull: true,
-      },
+      endDate: { type: DataTypes.DATE, allowNull: true },
     },
     {
       tableName: "projects",
+      freezeTableName: true, // <-- Prevent Sequelize from pluralizing or changing case
       sequelize,
-      indexes: [
-        {
-          fields: ["managerId"],
-        },
-        {
-          fields: ["status"],
-        },
-      ],
+      indexes: [{ fields: ["managerId"] }, { fields: ["status"] }],
     }
   );
 };

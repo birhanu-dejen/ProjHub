@@ -35,7 +35,7 @@ export const getProjects = async (req: AuthRequest, res: Response) => {
           as: "Manager",
           attributes: ["id", "firstName", "lastName"],
         },
-        { model: Task, as: "Tasks", attributes: ["id", "title", "status"] },
+        { model: Task, as: "tasks", attributes: ["id", "title", "status"] },
       ],
     });
     res.status(200).json(projects);

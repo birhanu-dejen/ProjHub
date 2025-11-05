@@ -5,14 +5,16 @@ import {
   Navigate,
 } from "react-router-dom";
 import HomePage from "./pages/HomePage";
-import SignupPage from "./pages/SignupPage";
+
 import LoginPage from "./pages/LoginPage";
-import DashboardPage from "./pages/DashboardPage";
+import DashboardPage from "./pages/admin/DashboardPage";
 import UnauthorizedPage from "./pages/UnauthorizedPage";
 import { AuthProvider } from "./contexts/auth-context";
 import { ProtectedRoute } from "./routes/protected-route";
 import { useAuthLoad } from "./hooks/useAuthLoad";
-
+import EmployeesPage from "./pages/admin/EmployeesPage";
+import PageLayout from "./layouts/PageLayout";
+import ProjectManagersPage from "./pages/admin/ProjectManagersPage";
 function AuthLoader() {
   useAuthLoad(); // fetch current user via cookie
   return null;
@@ -28,49 +30,57 @@ function App() {
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<HomePage />} />
-          <Route path="/signup" element={<SignupPage />} />
-          <Route path="/signin" element={<LoginPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-          {/* Protected routes */}
+          {/* Protected routes with layout */}
           <Route
-            path="/dashboard"
             element={
               <ProtectedRoute>
-                <DashboardPage />
+                <PageLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            {/* Dashboard */}
+            <Route path="/dashboard" element={<DashboardPage />} />
 
-          {/* Admin-only */}
-          <Route
-            path="/admin/users"
-            element={
-              <ProtectedRoute requiredRole={["admin"]}>
-                <div>Admin Users Management</div>
-              </ProtectedRoute>
-            }
-          />
+            {/* Admin */}
+            <Route
+              path="/admin/employees"
+              element={
+                <ProtectedRoute requiredRole={["admin"]}>
+                  <EmployeesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/project-managers"
+              element={
+                <ProtectedRoute requiredRole={["admin"]}>
+                  <ProjectManagersPage />
+                </ProtectedRoute>
+              }
+            />
+            {/* PM */}
+            <Route
+              path="/pm/projects"
+              element={
+                <ProtectedRoute requiredRole={["pm"]}>
+                  <div>PM Project Dashboard</div>
+                </ProtectedRoute>
+              }
+            />
 
-          {/* PM-only */}
-          <Route
-            path="/pm/projects"
-            element={
-              <ProtectedRoute requiredRole={["pm"]}>
-                <div>PM Project Dashboard</div>
-              </ProtectedRoute>
-            }
-          />
-
-          {/* Employee-only */}
-          <Route
-            path="/employee/tasks"
-            element={
-              <ProtectedRoute requiredRole={["employee"]}>
-                <div>Employee Task Board</div>
-              </ProtectedRoute>
-            }
-          />
+            {/* Employee */}
+            <Route
+              path="/employee/tasks"
+              element={
+                <ProtectedRoute requiredRole={["employee"]}>
+                  <div>Employee Task Board</div>
+                </ProtectedRoute>
+              }
+            />
+          </Route>
 
           {/* Role-specific redirects */}
           <Route path="/admin" element={<Navigate to="/dashboard" replace />} />

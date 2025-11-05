@@ -12,14 +12,16 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { Outlet } from "react-router-dom";
 
-export default function Page() {
+export default function PageLayout() {
   return (
     <SidebarProvider>
       <AppSidebar />
+
       <SidebarInset>
-        <header className="flex h-14 shrink-0 items-center gap-2">
-          <div className="flex flex-1 items-center gap-2 px-3">
+        <header className="flex items-center gap-2 h-14 shrink-0">
+          <div className="flex items-center flex-1 gap-2 px-3">
             <SidebarTrigger />
             <Separator
               orientation="vertical"
@@ -35,13 +37,13 @@ export default function Page() {
               </BreadcrumbList>
             </Breadcrumb>
           </div>
-          <div className="ml-auto px-3">
+          <div className="px-3 ml-auto">
             <NavActions />
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-4 px-4 py-10">
-          <div className="bg-muted/50 mx-auto h-24 w-full max-w-3xl rounded-xl" />
-          <div className="bg-muted/50 mx-auto h-full w-full max-w-3xl rounded-xl" />
+
+        <div className="flex flex-col flex-1 gap-4 px-4 py-10">
+          <Outlet /> {/* dynamic page content here */}
         </div>
       </SidebarInset>
     </SidebarProvider>

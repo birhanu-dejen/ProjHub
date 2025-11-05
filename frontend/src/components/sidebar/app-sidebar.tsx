@@ -13,6 +13,7 @@ import {
   FolderKanban,
   Folder,
   CheckSquare,
+  ClipboardList,
 } from "lucide-react";
 import { NavMain } from "@/components/nav-main";
 import {
@@ -40,19 +41,39 @@ const getRoleBasedData = (role: string) => {
       navMain: [
         ...commonMain,
         {
-          title: "Users",
-          url: "/admin/users",
-          icon: Users,
-        },
-        {
-          title: "Create Employee",
-          url: "/admin/employees/create",
-          icon: UserCheck,
-        },
-        {
           title: "Projects",
           url: "/admin/projects",
           icon: FolderKanban,
+        },
+        {
+          title: "Project Managers",
+          url: "/admin/project-managers",
+          icon: Users,
+        },
+        {
+          title: "Employees",
+          url: "/admin/employees",
+          icon: UserCheck,
+        },
+      ],
+    },
+    project_manager: {
+      navMain: [
+        ...commonMain,
+        {
+          title: "My Projects",
+          url: "/project-manager/projects",
+          icon: FolderKanban,
+        },
+        {
+          title: "Assigned Tasks",
+          url: "/project-manager/tasks",
+          icon: ClipboardList,
+        },
+        {
+          title: "Team Members",
+          url: "/project-manager/employees",
+          icon: Users,
         },
       ],
     },
@@ -63,7 +84,6 @@ const getRoleBasedData = (role: string) => {
           title: "My Tasks",
           url: "/employee/tasks",
           icon: CheckSquare,
-          badge: "7",
         },
         {
           title: "Projects",
@@ -105,9 +125,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar className="border-r-0" {...props}>
       <SidebarHeader className="pt-2 pb-2">
-        <Logo src="public/company.jpg" />
+        <Logo src="/company.jpg" />
         <NavMain items={dataRole.navMain} />
       </SidebarHeader>
+
       <SidebarContent></SidebarContent>
       <SidebarRail />
       <SidebarFooter>

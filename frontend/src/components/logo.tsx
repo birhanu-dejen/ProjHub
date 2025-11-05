@@ -30,7 +30,7 @@ export const Logo: React.FC<LogoProps> = ({
   href = null, // <- change here: default null to avoid nested <a>
   alt = "addis tech logo",
   className = "",
-  src = "/assets/logo.jpg",
+  src = "/company.jpg",
   onClick,
 }) => {
   const styles = sizeMap[size];

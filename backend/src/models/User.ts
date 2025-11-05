@@ -30,7 +30,6 @@ export class User
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
 
-  // Custom static method to compare passwords
   public static async comparePassword(
     candidatePassword: string,
     hash: string
@@ -38,18 +37,17 @@ export class User
     return bcrypt.compare(candidatePassword, hash);
   }
 
-  // ADD THIS ASSOCIATE METHOD
   static associate(models: { Project: typeof Project; Task: typeof Task }) {
     // A User can manage many Projects
     User.hasMany(models.Project, {
       foreignKey: "managerId",
-      as: "ManagedProjects", // UNIQUE alias
+      as: "ManagedProjects",
     });
 
     // A User can be assigned many Tasks
     User.hasMany(models.Task, {
       foreignKey: "assignedToId",
-      as: "AssignedTasks", // UNIQUE alias
+      as: "AssignedTasks",
     });
   }
 }
@@ -62,35 +60,22 @@ export const initUser = (sequelize: Sequelize) => {
         autoIncrement: true,
         primaryKey: true,
       },
-      firstName: {
-        type: new DataTypes.STRING(128),
-        allowNull: false,
-      },
-      lastName: {
-        type: new DataTypes.STRING(128),
-        allowNull: false,
-      },
-      email: {
-        type: new DataTypes.STRING(128),
-        allowNull: false,
-        unique: true,
-      },
-      passwordHash: {
-        type: new DataTypes.STRING(128),
-        allowNull: false,
-      },
+      firstName: { type: DataTypes.STRING(128), allowNull: false },
+      lastName: { type: DataTypes.STRING(128), allowNull: false },
+      email: { type: DataTypes.STRING(128), allowNull: false, unique: true },
+      passwordHash: { type: DataTypes.STRING(128), allowNull: false },
       role: {
         type: DataTypes.ENUM(...Object.values(Role)),
-        defaultValue: Role.Employee,
         allowNull: false,
+        defaultValue: Role.Employee,
       },
     },
     {
-      tableName: "users",
+      tableName: "users", // lowercase to match Postgres table
+      freezeTableName: true, // prevent Sequelize from changing table name
       sequelize,
       hooks: {
         beforeCreate: async (user: User) => {
-          // Hash password before saving
           const salt = await bcrypt.genSalt(10);
           user.passwordHash = await bcrypt.hash(user.passwordHash, salt);
         },
