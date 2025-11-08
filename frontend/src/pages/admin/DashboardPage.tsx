@@ -52,27 +52,27 @@ function OverviewStat({
 export default function AdminDashboard() {
   // sample metrics
   const summary = {
-    activeProjects: 18,
-    members: 124,
+    activeProjects: 78,
+    members: 50,
     openTasks: 42,
     completedThisWeek: 12,
   };
 
   const timeseries = [
-    { date: "Jan 1", completed: 1200, inProgress: 1100 },
-    { date: "Jan 2", completed: 1400, inProgress: 1300 },
-    { date: "Jan 3", completed: 1300, inProgress: 1250 },
-    { date: "Jan 4", completed: 1600, inProgress: 1500 },
-    { date: "Jan 5", completed: 1800, inProgress: 1750 },
-    { date: "Jan 6", completed: 1500, inProgress: 1450 },
-    { date: "Jan 7", completed: 1700, inProgress: 1600 },
-    { date: "Jan 8", completed: 1900, inProgress: 1850 },
-    { date: "Jan 9", completed: 2100, inProgress: 2050 },
-    { date: "Jan 10", completed: 2000, inProgress: 1950 },
-    { date: "Jan 11", completed: 2200, inProgress: 2150 },
-    { date: "Jan 12", completed: 2400, inProgress: 2350 },
-    { date: "Jan 13", completed: 2300, inProgress: 2250 },
-    { date: "Jan 14", completed: 2500, inProgress: 2450 },
+    { date: "Jan 1", completed: 5, inProgress: 5 },
+    { date: "Jan 2", completed: 6, inProgress: 4 },
+    { date: "Jan 3", completed: 7, inProgress: 3 },
+    { date: "Jan 4", completed: 6, inProgress: 4 },
+    { date: "Jan 5", completed: 8, inProgress: 2 },
+    { date: "Jan 6", completed: 7, inProgress: 3 },
+    { date: "Jan 7", completed: 5, inProgress: 5 },
+    { date: "Jan 8", completed: 6, inProgress: 4 },
+    { date: "Jan 9", completed: 7, inProgress: 3 },
+    { date: "Jan 10", completed: 6, inProgress: 4 },
+    { date: "Jan 11", completed: 5, inProgress: 5 },
+    { date: "Jan 12", completed: 7, inProgress: 3 },
+    { date: "Jan 13", completed: 8, inProgress: 2 },
+    { date: "Jan 14", completed: 6, inProgress: 4 },
   ];
 
   // sample pie data
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
               <div className="flex flex-col">
                 <h3 className="text-lg font-semibold">Task Distribution</h3>
                 <p className="text-sm text-muted-foreground">
-                  Current task status overview
+                  Current day task status overview
                 </p>
               </div>
             </div>

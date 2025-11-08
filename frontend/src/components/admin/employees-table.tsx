@@ -332,8 +332,8 @@ export function EmployeesTable({
               setDialogOpen(val);
             }}
           >
-            <DialogTrigger asChild className="bg-[#ed7b16] ">
-              <Button>
+            <DialogTrigger asChild>
+              <Button variant="primary">
                 <IconUserPlus className="w-4 h-4 mr-2 " />
                 Add Employee
               </Button>
@@ -445,8 +445,12 @@ export function EmployeesTable({
                     >
                       Cancel
                     </Button>
-                    <Button type="submit" disabled={isSubmitting}>
-                      {isSubmitting ? "Adding..." : "Add"}
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? "Creating..." : "Create "}
                     </Button>
                   </div>
                 </form>

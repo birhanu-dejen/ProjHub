@@ -114,11 +114,7 @@ export function ProjectCreateDialog({
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              className="bg-[#ed7b16] text-white"
-              disabled={isCreating}
-            >
+            <Button type="submit" variant="primary" disabled={isCreating}>
               {isCreating ? "Creating..." : "Create project"}
             </Button>
           </div>

@@ -67,7 +67,7 @@ export function ProjectDetail({
 
             {role === "admin" && (
               <Button
-                variant="destructive"
+                variant="ghost"
                 size="sm"
                 onClick={() => onDelete?.(project.id)}
               >
@@ -88,12 +88,7 @@ export function ProjectDetail({
                 {project.membersCount ?? 0}
               </span>
             </div>
-            <div>
-              Tasks:{" "}
-              <span className="font-medium text-foreground">
-                {project.tasksCount ?? 0}
-              </span>
-            </div>
+            <div></div>
           </div>
         </div>
       </div>

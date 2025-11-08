@@ -253,7 +253,7 @@ export function ProjectsPage({
         <div className="flex items-center gap-3">
           <Button
             size="sm"
-            className="bg-[#ed7b16] hover:bg-[#e95e08] text-white"
+            variant="primary"
             onClick={() => setOpenCreate(true)}
           >
             <IconPlus className="w-4 h-4 mr-2" />

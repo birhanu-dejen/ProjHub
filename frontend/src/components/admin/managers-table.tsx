@@ -27,7 +27,6 @@ import {
   IconEdit,
   IconUserX,
   IconTrash,
-  IconUserCheck,
   IconUserPlus,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -142,13 +141,6 @@ const pmColumns: ColumnDef<PMTableData>[] = [
               className="text-destructive"
             >
               <IconTrash className="inline mr-2 size-4" /> Remove
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() =>
-                toast.success(`Resend invite to ${row.original.email}`)
-              }
-            >
-              <IconUserCheck className="inline mr-2 size-4" /> Resend invite
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -268,7 +260,7 @@ export function ProjectManagersTable() {
           }}
         >
           <DialogTrigger asChild>
-            <Button>
+            <Button variant="primary">
               <IconUserPlus className="w-4 h-4 mr-2" />
               Add Manager
             </Button>
