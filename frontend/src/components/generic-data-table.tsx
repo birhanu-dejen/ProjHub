@@ -1,4 +1,5 @@
 "use client";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
 import {
   flexRender,
@@ -33,12 +34,8 @@ type GenericDataTableProps<T extends { id: number | string }> = {
   columns: ColumnDef<T>[];
   initialPageSize?: number;
   className?: string;
-  /**
-   * Optional callback invoked when the user triggers the built-in bulk delete action.
-   * If provided, GenericDataTable will call this with the selected rows (original data objects).
-   * If omitted, GenericDataTable will perform a local deletion (for dev/visual purposes).
-   */
   onBulkDelete?: (selected: T[]) => void;
+  toolbarActions?: React.ReactNode; // ✅ Added for the Add Manager button
 };
 
 export function GenericDataTable<T extends { id: number | string }>({
@@ -47,6 +44,7 @@ export function GenericDataTable<T extends { id: number | string }>({
   initialPageSize = 10,
   className,
   onBulkDelete,
+  toolbarActions, // ✅ Include in destructuring
 }: GenericDataTableProps<T>) {
   const [data, setData] = React.useState<T[]>(() => initialData);
   const [rowSelection, setRowSelection] = React.useState({});
@@ -63,7 +61,6 @@ export function GenericDataTable<T extends { id: number | string }>({
   const [globalFilter, setGlobalFilter] = React.useState("");
 
   React.useEffect(() => {
-    // Keep local copy in sync when parent provides new data
     setData(initialData);
   }, [initialData]);
 
@@ -94,23 +91,20 @@ export function GenericDataTable<T extends { id: number | string }>({
     const selectedRowModel = table.getSelectedRowModel();
     const selectedRows = selectedRowModel.rows.map((r) => r.original);
 
-    if (selectedRows.length === 0) {
-      // no-op (caller likely uses toast)
-      return;
-    }
+    if (selectedRows.length === 0) return;
 
     if (onBulkDelete) {
       onBulkDelete(selectedRows);
       return;
     }
 
-    // default local deletion
     if (
       !confirm(
         `Delete ${selectedRows.length} selected item(s)? This cannot be undone.`
       )
     )
       return;
+
     const selectedMap = selectedRowModel.rows.reduce<Record<string, boolean>>(
       (acc, r) => {
         acc[r.id] = true;
@@ -118,12 +112,14 @@ export function GenericDataTable<T extends { id: number | string }>({
       },
       {}
     );
+
     setData((d) => d.filter((r) => !selectedMap[String((r as any).id)]));
     setRowSelection({});
   }
 
   return (
     <div className={`flex flex-col gap-4 w-full ${className ?? ""}`}>
+      {/* ✅ Top toolbar: search on left, actions (like Add Manager) on right */}
       <div className="flex items-center justify-between gap-2 px-2">
         <div className="flex items-center w-full max-w-lg gap-2">
           <Label htmlFor="table-search" className="sr-only">
@@ -140,13 +136,13 @@ export function GenericDataTable<T extends { id: number | string }>({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleBulkDelete}>
-            Delete selected
-          </Button>
-        </div>
+        {/* ✅ Toolbar Actions (custom from parent) */}
+        {toolbarActions && (
+          <div className="flex items-center gap-2">{toolbarActions}</div>
+        )}
       </div>
 
+      {/* Table */}
       <div className="overflow-hidden border rounded-lg">
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-muted">
@@ -172,10 +168,11 @@ export function GenericDataTable<T extends { id: number | string }>({
               .rows.filter((r) => {
                 if (!globalFilter) return true;
                 const q = globalFilter.toLowerCase();
-                return Object.values(r.original).some((val) => {
-                  if (val == null) return false;
-                  return String(val).toLowerCase().includes(q);
-                });
+                return Object.values(r.original).some((val) =>
+                  String(val ?? "")
+                    .toLowerCase()
+                    .includes(q)
+                );
               })
               .slice(
                 table.getState().pagination.pageIndex *
@@ -213,6 +210,7 @@ export function GenericDataTable<T extends { id: number | string }>({
         </Table>
       </div>
 
+      {/* Pagination */}
       <div className="flex items-center justify-between px-2">
         <div className="text-sm text-muted-foreground">
           {table.getFilteredSelectedRowModel().rows.length} of{" "}
@@ -231,7 +229,7 @@ export function GenericDataTable<T extends { id: number | string }>({
             disabled={!table.getCanPreviousPage()}
             aria-label="Previous page"
           >
-            ◀
+            <ChevronLeft className="w-4 h-4" />
           </Button>
           <Button
             variant="outline"
@@ -240,7 +238,7 @@ export function GenericDataTable<T extends { id: number | string }>({
             disabled={!table.getCanNextPage()}
             aria-label="Next page"
           >
-            ▶
+            <ChevronRight className="w-4 h-4" />
           </Button>
         </div>
       </div>

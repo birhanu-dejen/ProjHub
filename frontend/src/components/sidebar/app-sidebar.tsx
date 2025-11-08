@@ -1,6 +1,6 @@
 "use client";
 import { setUser } from "../../redux/authSlice";
-import { useGetMeQuery } from "@/redux/services/authApi";
+import { useGetMeQuery } from "../services/authApi";
 import { useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import * as React from "react";

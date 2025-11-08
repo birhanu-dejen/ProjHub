@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useLoginMutation } from "@/redux/services/authApi";
+import { useLoginMutation } from "../components/services/authApi";
 import type { LoginRequest, User } from "../../types/user";
 
 interface AuthContextType {

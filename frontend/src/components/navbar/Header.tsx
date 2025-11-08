@@ -11,7 +11,7 @@ export default function Header() {
     <header className="fixed top-0 left-0 right-0 z-50 px-2 border-b bg-background md:px-6">
       <div className="flex items-center justify-between h-16 gap-4">
         {/* Logo - Using IconTextLogo */}
-        <Logo src="/public/company.jpg" />
+        <Logo src="/company.jpg" />
 
         {/* Right side */}
         <div className="flex items-center justify-end flex-1 gap-3">

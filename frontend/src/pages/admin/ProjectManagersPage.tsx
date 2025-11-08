@@ -1,122 +1,75 @@
-import { ProjectManagersTable } from "../../components/admin/project-managers-table";
-export type ProjectManager = {
-  id: number;
-  fullname: string;
-  email: string;
-  department?: string;
-  teamSize: number;
-  activeProjects: number;
-  status: "Active" | "On Leave" | "Suspended" | "Invited";
-  lastActive?: string;
-};
+// frontend/src/pages/admin/ProjectManagersPage.tsx
+import * as React from "react";
+import { ProjectManagersTable } from "../../components/admin/managers-table";
+import { useGetPaginatedUsersByRoleQuery } from "../../components/services/userApi";
 
-export const mockProjectManagers: ProjectManager[] = [
-  {
-    id: 1,
-    fullname: "Harper Lane",
-    email: "harper.lane@example.com",
-    department: "Platform",
-    teamSize: 12,
-    activeProjects: 4,
-    status: "Active",
-    lastActive: "10m ago",
-  },
-  {
-    id: 2,
-    fullname: "Owen Bryant",
-    email: "owen.bryant@example.com",
-    department: "Mobile",
-    teamSize: 8,
-    activeProjects: 3,
-    status: "Active",
-    lastActive: "1h ago",
-  },
-  {
-    id: 3,
-    fullname: "Chloe Rivera",
-    email: "chloe.rivera@example.com",
-    department: "Integrations",
-    teamSize: 6,
-    activeProjects: 2,
-    status: "On Leave",
-    lastActive: "2d ago",
-  },
-  {
-    id: 4,
-    fullname: "Noah Patel",
-    email: "noah.patel@example.com",
-    department: "Platform",
-    teamSize: 15,
-    activeProjects: 6,
-    status: "Active",
-    lastActive: "5m ago",
-  },
-  {
-    id: 5,
-    fullname: "Ava Sullivan",
-    email: "ava.sullivan@example.com",
-    department: "Design",
-    teamSize: 5,
-    activeProjects: 1,
-    status: "Active",
-    lastActive: "3h ago",
-  },
-  {
-    id: 6,
-    fullname: "Liam Cooper",
-    email: "liam.cooper@example.com",
-    department: "Data",
-    teamSize: 9,
-    activeProjects: 2,
-    status: "Active",
-    lastActive: "20m ago",
-  },
-  {
-    id: 7,
-    fullname: "Isabella Price",
-    email: "isabella.price@example.com",
-    department: "Mobile",
-    teamSize: 7,
-    activeProjects: 3,
-    status: "Active",
-    lastActive: "2d ago",
-  },
-  {
-    id: 8,
-    fullname: "Mason Turner",
-    email: "mason.turner@example.com",
-    department: "Ops",
-    teamSize: 4,
-    activeProjects: 1,
-    status: "Invited",
-    lastActive: undefined,
-  },
-  {
-    id: 9,
-    fullname: "Sophia Bennett",
-    email: "sophia.bennett@example.com",
-    department: "Integrations",
-    teamSize: 11,
-    activeProjects: 5,
-    status: "Active",
-    lastActive: "8h ago",
-  },
-  {
-    id: 10,
-    fullname: "Lucas Price",
-    email: "lucas.price@example.com",
-    department: "Platform",
-    teamSize: 10,
-    activeProjects: 4,
-    status: "Suspended",
-    lastActive: "6mo ago",
-  },
-];
-export default function PMPage() {
+// NOTE: This component replaces the mock data with actual server-side data fetching.
+export default function ProjectManagersPage() {
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(10); // Default page size
+
+  // Fetch paginated project managers data from the server
+  const {
+    data: userData,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+  } = useGetPaginatedUsersByRoleQuery(
+    {
+      role: "project_manager",
+      page: currentPage,
+      limit: pageSize,
+    },
+    {
+      refetchOnMountOrArgChange: true, // Always ensure fresh data
+    }
+  );
+
+  // Handle page change request from GenericDataTable
+  const handlePageChange = React.useCallback(
+    (newPage: number) => setCurrentPage(newPage),
+    []
+  );
+
+  // Handle page size change request from GenericDataTable
+  const handlePageSizeChange = React.useCallback((newSize: number) => {
+    setPageSize(newSize);
+    setCurrentPage(1); // Reset to first page when page size changes
+  }, []);
+
+  if (isError) {
+    console.error("Error fetching project managers:", error);
+    return (
+      <div className="p-8 text-center text-destructive">
+        Error loading Project Manager data.
+      </div>
+    );
+  }
+
+  // Destructure data with fallbacks for stable props
+  const { data: projectManagers = [], meta } = userData || {
+    data: [],
+    meta: {
+      totalPages: 1,
+      totalItems: 0,
+      currentPage: currentPage,
+      pageSize: pageSize,
+    },
+  };
+
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">project managers</h1>
-      <ProjectManagersTable data={mockProjectManagers} />
+      <h1 className="mb-4 text-2xl font-bold">Project Managers</h1>
+      <ProjectManagersTable
+        data={projectManagers}
+        meta={meta}
+        isLoading={isLoading || isFetching}
+        currentPage={currentPage}
+        pageSize={pageSize}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+      />
     </>
   );
 }

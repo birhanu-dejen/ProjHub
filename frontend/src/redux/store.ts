@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { baseApi } from "@/redux/services/baseApi";
+import { baseApi } from "../components/services/baseApi";
 import authReducer from "../redux/authSlice";
 
 export const store = configureStore({

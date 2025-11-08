@@ -25,3 +25,13 @@ export interface LoginResponse {
   user: User;
   token: string;
 }
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: {
+    totalItems: number;
+    totalPages: number;
+    currentPage: number;
+    pageSize: number;
+  };
+}

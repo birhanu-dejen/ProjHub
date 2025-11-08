@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { useState } from "react";
 
 import { useAppDispatch } from "@/redux/hooks";
-import { useLoginMutation } from "@/redux/services/authApi";
+import { useLoginMutation } from "./services/authApi";
 import { setUser } from "@/redux/authSlice";
 
 export function LoginForm({

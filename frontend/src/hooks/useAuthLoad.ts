@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useGetMeQuery } from "@/redux/services/authApi";
+import { useGetMeQuery } from "../components/services/authApi";
 import { useAppDispatch } from "@/redux/hooks";
 import { setUser, clearUser } from "../redux/authSlice";
 

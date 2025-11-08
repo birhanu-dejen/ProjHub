@@ -15,6 +15,7 @@ import { useAuthLoad } from "./hooks/useAuthLoad";
 import EmployeesPage from "./pages/admin/EmployeesPage";
 import PageLayout from "./layouts/PageLayout";
 import ProjectManagersPage from "./pages/admin/ProjectManagersPage";
+import AdminProjectsPage from "./pages/admin/AdminProjectsPage";
 function AuthLoader() {
   useAuthLoad(); // fetch current user via cookie
   return null;
@@ -61,6 +62,15 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/admin/projects"
+              element={
+                <ProtectedRoute requiredRole={["admin"]}>
+                  <AdminProjectsPage />
+                </ProtectedRoute>
+              }
+            />
+
             {/* PM */}
             <Route
               path="/pm/projects"
