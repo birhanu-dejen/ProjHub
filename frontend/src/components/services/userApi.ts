@@ -1,3 +1,4 @@
+// frontend/src/components/services/userApi.ts
 import { baseApi } from "./baseApi";
 import type { User, PaginatedResponse } from "../../../types/user";
 
@@ -18,7 +19,7 @@ interface GetUsersQueryArgs {
 
 export const userApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    // ✅ GET /users (paginated)
+    // ... existing endpoints
     getPaginatedUsersByRole: builder.query<
       PaginatedResponse<User>,
       GetUsersQueryArgs
@@ -39,13 +40,11 @@ export const userApi = baseApi.injectEndpoints({
           : [{ type: "User", id: "LIST" }],
     }),
 
-    // ✅ GET /users/:id
     getUserById: builder.query<User, number>({
       query: (id) => `/users/${id}`,
       providesTags: (id) => [{ type: "User", id }],
     }),
 
-    // ✅ DELETE /users/:id
     deleteUser: builder.mutation<void, number>({
       query: (id) => ({
         url: `/users/${id}`,
@@ -54,14 +53,28 @@ export const userApi = baseApi.injectEndpoints({
       invalidatesTags: ["User", { type: "User", id: "LIST" }],
     }),
 
-    // ✅ POST /users
     createUser: builder.mutation<User, CreateUserInput>({
-      query: (body) => ({
-        url: "/users",
-        method: "POST",
-        body,
-      }),
+      query: (body) => {
+        const endpoint =
+          body.role === "project_manager" ? "/manager" : "/employee";
+
+        return {
+          url: `/users${endpoint}`,
+          method: "POST",
+          body,
+        };
+      },
       invalidatesTags: [{ type: "User", id: "LIST" }],
+    }),
+
+    getAllProjectManagers: builder.query<User[], void>({
+      query: () => "/users/managers/all",
+      providesTags: [{ type: "User", id: "MANAGERS" }],
+    }),
+
+    getAllAssignees: builder.query<User[], void>({
+      query: () => "/users/assignees/all",
+      providesTags: [{ type: "User", id: "ASSIGNEES" }],
     }),
   }),
 });
@@ -71,5 +84,7 @@ export const {
   useGetPaginatedUsersByRoleQuery,
   useGetUserByIdQuery,
   useDeleteUserMutation,
-  useCreateUserMutation, // <— typed properly now
+  useCreateUserMutation,
+  useGetAllProjectManagersQuery,
+  useGetAllAssigneesQuery,
 } = userApi;

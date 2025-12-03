@@ -13,7 +13,7 @@ const router = Router();
 router.get("/", protect, checkRole([Role.Admin]), getPaginatedUsersByRole);
 
 // POST /users/employee
-router.post("/employee", protect, checkRole([Role.Admin]), createEmployee);
+router.post("/employee", checkRole([Role.Admin]), createEmployee);
 
 // POST /users/manager
 router.post("/manager", protect, checkRole([Role.Admin]), createManager);

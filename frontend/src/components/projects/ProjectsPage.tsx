@@ -16,36 +16,69 @@ import type {
   Task,
   PaginatedMeta,
   ProjectsPageProps,
+  CreateProjectDto,
 } from "../../../types/project";
+import { useCreateProjectMutation } from "../services/projectApi";
+import { useGetTasksByProjectQuery } from "../services/taskApi"; // 💡 NEW: Import task fetch hook
+import { useAppSelector } from "@/redux/hooks";
+
+interface ProjectsPageInternalProps extends ProjectsPageProps {
+  initialProjectsData?: Project[];
+  initialMeta?: PaginatedMeta;
+  isLoadingProjects?: boolean;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (size: number) => void;
+}
 
 export function ProjectsPage({
   role,
-  fetchProjects,
-  fetchTasks,
   onCreateProject,
   onDeleteProject,
   initialPageSize = 10,
-}: ProjectsPageProps) {
-  const [page, setPage] = React.useState(1);
-  const [pageSize, setPageSize] = React.useState(initialPageSize);
-  const [projects, setProjects] = React.useState<Project[]>([]);
-  const [meta, setMeta] = React.useState<PaginatedMeta>({
+  initialProjectsData = [],
+  initialMeta = {
     totalItems: 0,
     totalPages: 1,
     currentPage: 1,
     pageSize: initialPageSize,
-  });
+  },
+  isLoadingProjects: isLoadingProjectsProp = false,
+  onPageChange,
+  onPageSizeChange,
+}: ProjectsPageInternalProps) {
+  const [page, setPage] = React.useState(initialMeta.currentPage);
+  const [pageSize, setPageSize] = React.useState(initialMeta.pageSize);
+
+  const [projects, setProjects] =
+    React.useState<Project[]>(initialProjectsData);
+  const [meta, setMeta] = React.useState<PaginatedMeta>(initialMeta);
+  const [isLoadingProjects, setIsLoadingProjects] = React.useState(
+    isLoadingProjectsProp
+  );
+
   const [selected, setSelected] = React.useState<Project | null>(null);
-  const [tasks, setTasks] = React.useState<Task[]>([]);
-  const [isLoadingProjects, setIsLoadingProjects] = React.useState(false);
-  const [isLoadingTasks, setIsLoadingTasks] = React.useState(false);
 
   const [openCreate, setOpenCreate] = React.useState(false);
   const [createName, setCreateName] = React.useState("");
-  const [createKey, setCreateKey] = React.useState("");
-  const [createLead, setCreateLead] = React.useState("");
+  const [createKey, setCreateKey] = React.useState("PROJ");
+  const [createLead, setCreateLead] = React.useState("none");
   const [createDescription, setCreateDescription] = React.useState("");
   const [isCreating, setIsCreating] = React.useState(false);
+
+  const [createProjectApi] = useCreateProjectMutation();
+  const { user } = useAppSelector((state) => state.auth);
+
+  // 💡 DYNAMIC TASK FETCHING
+  // Use "0" as dummy ID to satisfy RTK query type, but rely on skip
+  const {
+    data: tasks = [],
+    isLoading: isLoadingTasks,
+    isFetching: isFetchingTasks,
+    refetch: refetchTasks,
+  } = useGetTasksByProjectQuery(
+    { projectId: selected?.id || "0" },
+    { skip: !selected, refetchOnMountOrArgChange: true }
+  );
 
   // Task filters (assignee text + status select)
   const [taskAssigneeQuery, setTaskAssigneeQuery] = React.useState("");
@@ -53,114 +86,19 @@ export function ProjectsPage({
     Task["status"] | "all"
   >("all");
 
-  // Default in-memory mock fetchers if none provided
-  // NOTE: accept optional role so callers that pass role won't break default implementation
-  const defaultFetchProjects = React.useCallback(
-    async ({
-      page,
-      pageSize,
-      role: _role,
-    }: {
-      page: number;
-      pageSize: number;
-      role?: Role;
-    }) => {
-      const mocked: Project[] = Array.from({ length: 23 }).map((_, i) => {
-        const n = i + 1;
-        return {
-          id: String(n),
-          name: `Project ${n}`,
-          key: `P${100 + n}`,
-          description: `Description for project ${n}`,
-          lead: ["Sofie", "Raj", "Marta", "Alex"][n % 4],
-          status: n % 7 === 0 ? "archived" : "active",
-          membersCount: 3 + (n % 6),
-          tasksCount: 1 + (n % 5),
-          createdAt: new Date(Date.now() - n * 86400000).toISOString(),
-        } as Project;
-      });
-
-      const totalItems = mocked.length;
-      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-      const start = (page - 1) * pageSize;
-      const data = mocked.slice(start, start + pageSize);
-
-      await new Promise((r) => setTimeout(r, 350));
-      return {
-        data,
-        meta: { totalItems, totalPages, currentPage: page, pageSize },
-      };
-    },
-    []
-  );
-
-  const defaultFetchTasks = React.useCallback(async (projectId: string) => {
-    const tcount = (Number(projectId) % 5) + 1;
-    const data: Task[] = Array.from({ length: tcount }).map((_, i) => ({
-      id: `${projectId}-t-${i + 1}`,
-      title: `Task ${i + 1} for project ${projectId}`,
-      assignee: ["Ada", "Ben", "Caro", "Dan"][i % 4],
-      status: ["todo", "inprogress", "done"][i % 3] as Task["status"],
-      dueDate:
-        i % 2 === 0
-          ? new Date(Date.now() + (i + 1) * 86400000).toISOString()
-          : null,
-    }));
-    await new Promise((r) => setTimeout(r, 250));
-    return data;
-  }, []);
-
-  const _fetchProjects = fetchProjects ?? defaultFetchProjects;
-  const _fetchTasks = fetchTasks ?? defaultFetchTasks;
-
-  // load projects (page)
+  // 💡 Update internal state when external data/meta changes
   React.useEffect(() => {
-    let mounted = true;
-    setIsLoadingProjects(true);
-    // pass role along if fetchProjects expects it; default accepts it as optional
-    _fetchProjects({ page, pageSize, role })
-      .then((res) => {
-        if (!mounted) return;
-        setProjects(res.data);
-        setMeta(res.meta);
-        // auto-select first project on list change
-        setSelected((prev) => {
-          if (prev && res.data.find((p) => p.id === prev.id)) return prev;
-          return res.data.length > 0 ? res.data[0] : null;
-        });
-      })
-      .catch((err) => {
-        console.error("Failed to fetch projects", err);
-        toast.error("Failed to load projects");
-      })
-      .finally(() => mounted && setIsLoadingProjects(false));
-    return () => {
-      mounted = false;
-    };
-  }, [page, pageSize, _fetchProjects, role]);
+    setProjects(initialProjectsData);
+    setMeta(initialMeta);
+    setIsLoadingProjects(isLoadingProjectsProp);
 
-  // load tasks for selected project
-  React.useEffect(() => {
-    if (!selected) {
-      setTasks([]);
-      return;
-    }
-    let mounted = true;
-    setIsLoadingTasks(true);
-    _fetchTasks(selected.id)
-      .then((res) => {
-        if (!mounted) return;
-        setTasks(res);
-      })
-      .catch((err) => {
-        console.error("Failed to fetch tasks", err);
-        toast.error("Failed to load tasks");
-      })
-      .finally(() => mounted && setIsLoadingTasks(false));
-    return () => {
-      mounted = false;
-    };
-  }, [selected, _fetchTasks]);
+    // Auto-select first project on list change or keep selected if it exists
+    setSelected((prev) => {
+      if (prev && initialProjectsData.find((p) => p.id === prev.id))
+        return prev;
+      return initialProjectsData.length > 0 ? initialProjectsData[0] : null;
+    });
+  }, [initialProjectsData, initialMeta, isLoadingProjectsProp]);
 
   async function handleCreateProject(ev?: React.FormEvent) {
     ev?.preventDefault();
@@ -170,39 +108,54 @@ export function ProjectsPage({
     }
     setIsCreating(true);
     try {
-      const created = onCreateProject
-        ? await onCreateProject({
-            name: createName.trim(),
-            key: createKey.trim(),
-            description: createDescription.trim(),
-            lead: createLead.trim(),
-          })
-        : ({
-            id: String(Date.now()),
-            name: createName.trim(),
-            key:
-              createKey.trim() || `P${Math.floor(Math.random() * 900 + 100)}`,
-            description: createDescription.trim(),
-            lead: createLead.trim() || undefined,
-            status: "active",
-            membersCount: 1,
-            tasksCount: 0,
-            createdAt: new Date().toISOString(),
-          } as Project);
+      const managerIdToSubmit =
+        createLead.trim() === "none" ? undefined : Number(createLead.trim());
+
+      const projectDto: CreateProjectDto = {
+        name: createName.trim(),
+        description: createDescription.trim(),
+        managerId: managerIdToSubmit,
+      };
+
+      let created: Project;
+
+      if (onCreateProject) {
+        created = await onCreateProject(projectDto);
+      } else {
+        const response = await createProjectApi(projectDto).unwrap();
+
+        created = {
+          id: String(response.id),
+          name: response.name,
+          description: response.description,
+          lead:
+            createLead.trim() === "none"
+              ? "Unassigned"
+              : `ID:${createLead.trim()}`,
+          status: "active",
+          membersCount: 1,
+          tasksCount: 0,
+          createdAt: new Date().toISOString(),
+        } as Project;
+      }
 
       toast.success(`Project "${created.name}" created`);
       setOpenCreate(false);
       setCreateName("");
-      setCreateKey("");
+      setCreateKey("PROJ");
+      setCreateLead("none");
       setCreateDescription("");
-      setCreateLead("");
-      setPage(1);
+
+      if (onPageChange) onPageChange(1);
+      if (onPageSizeChange) onPageSizeChange(pageSize);
+
       setTimeout(() => {
         setSelected(created);
       }, 600);
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      toast.error("Failed to create project");
+      const errorMessage = err?.data?.message || "Failed to create project";
+      toast.error(errorMessage);
     } finally {
       setIsCreating(false);
     }
@@ -215,11 +168,12 @@ export function ProjectsPage({
         await onDeleteProject(id);
       } else {
         await new Promise((r) => setTimeout(r, 600));
+        setProjects((prev) => prev.filter((p) => p.id !== id));
       }
       toast.success("Project deleted");
-      setProjects((prev) => prev.filter((p) => p.id !== id));
       if (selected && selected.id === id) setSelected(null);
-      setTimeout(() => setPage(1), 300);
+
+      if (onPageChange) onPageChange(1);
     } catch (err) {
       console.error(err);
       toast.error("Failed to delete project");
@@ -232,6 +186,16 @@ export function ProjectsPage({
     );
     setSelected((s) => (s && s.id === id ? { ...s, name: newName } : s));
   }
+
+  const handlePageChange = (newPage: number) => {
+    if (onPageChange) return onPageChange(newPage);
+    setPage(newPage);
+  };
+  const handlePageSizeChange = (newSize: number) => {
+    if (onPageSizeChange) return onPageSizeChange(newSize);
+    setPageSize(newSize);
+    setPage(1);
+  };
 
   // Apply task filters (assignee + status) before sending to ProjectTasks
   const filteredTasks = React.useMemo(() => {
@@ -255,9 +219,10 @@ export function ProjectsPage({
             size="sm"
             variant="primary"
             onClick={() => setOpenCreate(true)}
+            disabled={isCreating}
           >
             <IconPlus className="w-4 h-4 mr-2" />
-            Create
+            Create Project
           </Button>
         </div>
 
@@ -267,6 +232,7 @@ export function ProjectsPage({
             value={taskAssigneeQuery}
             onChange={(e) => setTaskAssigneeQuery(e.target.value)}
             className="w-56"
+            disabled={!selected}
           />
           <select
             value={taskStatusFilter}
@@ -275,6 +241,7 @@ export function ProjectsPage({
             }
             className="px-3 py-2 text-sm border rounded-md"
             aria-label="Filter tasks by status"
+            disabled={!selected}
           >
             <option value="all">All Tasks</option>
             <option value="todo">To Do</option>
@@ -307,9 +274,9 @@ export function ProjectsPage({
           selected={selected}
           setSelected={setSelected}
           page={page}
-          setPage={setPage}
+          setPage={handlePageChange}
           pageSize={pageSize}
-          setPageSize={setPageSize}
+          setPageSize={handlePageSizeChange}
           role={role}
         />
 
@@ -339,8 +306,13 @@ export function ProjectsPage({
                 onRename={handleRenameProject}
                 onDelete={handleDeleteProject}
               />
-              {/* pass filteredTasks and loading */}
-              <ProjectTasks tasks={filteredTasks} loading={isLoadingTasks} />
+              <ProjectTasks
+                tasks={filteredTasks}
+                loading={isLoadingTasks || isFetchingTasks}
+                projectId={Number(selected.id)}
+                role={role}
+                refetchTasks={refetchTasks}
+              />
             </div>
           )}
         </div>

@@ -24,9 +24,7 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 
-// Role-based navigation data
 const getRoleBasedData = (role: string) => {
-  // Common items for all roles
   const commonMain = [
     {
       title: "Dashboard",
@@ -124,7 +122,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar className="border-r-0" {...props}>
-      <SidebarHeader className="pt-2 pb-2">
+      <SidebarHeader className="pt-8 pb-2">
         <Logo src="/company.jpg" />
         <NavMain items={dataRole.navMain} />
       </SidebarHeader>
